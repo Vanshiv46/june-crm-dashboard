@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>June CRM — Customer Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #a5a5a0;
+    --accent-blue: #3b7dd8;
+    --accent-green: #2ea86b;
+    --accent-amber: #e8a320;
+    --accent-purple: #7c5cdb;
+    --accent-pink: #e05a8a;
+    --accent-red: #e04a4a;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── TOP NAV ── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    gap: 32px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-logo span {
+    width: 28px; height: 28px;
+    background: var(--accent-blue);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 14px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    flex: 1;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text2);
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 400;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover { background: var(--surface2); color: var(--text); }
+  .nav-links a.active { background: var(--text); color: #fff; font-weight: 500; }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: text;
+    width: 220px;
+  }
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 13px; font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--text);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  /* ── LAYOUT ── */
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .page-subtitle {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-ghost:hover { background: var(--surface2); }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+  .stat-card.blue::before { background: var(--accent-blue); }
+  .stat-card.green::before { background: var(--accent-green); }
+  .stat-card.amber::before { background: var(--accent-amber); }
+  .stat-card.purple::before { background: var(--accent-purple); }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-delta {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stat-delta.up { color: var(--accent-green); }
+  .stat-delta.down { color: var(--accent-red); }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 16px;
+    align-items: start;
+  }
+  .left-col { display: flex; flex-direction: column; gap: 16px; }
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .card-body { padding: 20px 24px; }
+  .card-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: #e8f4ff;
+    color: var(--accent-blue);
+  }
+  .card-badge.green { background: #e6f9f0; color: var(--accent-green); }
+  .card-badge.amber { background: #fff4e0; color: var(--accent-amber); }
+  .card-badge.purple { background: #f0ecfc; color: var(--accent-purple); }
+
+  /* ── COMPANY ROW ── */
+  .company-list { display: flex; flex-direction: column; gap: 0; }
+  .company-row {
+    display: flex;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.1s;
+    border-radius: 0;
+    padding-left: 4px; padding-right: 4px;
+  }
+  .company-row:last-child { border-bottom: none; }
+  .company-row:hover { background: var(--surface2); border-radius: var(--radius-sm); }
+  .company-logo {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'Syne', sans-serif;
+  }
+  .company-info { flex: 1; min-width: 0; }
+  .company-name { font-size: 14px; font-weight: 500; }
+  .company-meta { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .company-activation {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .activation-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .activation-bar {
+    height: 4px;
+    width: 64px;
+    background: var(--surface2);
+    border-radius: 4px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .activation-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .bar-blue { background: var(--accent-blue); }
+  .bar-green { background: var(--accent-green); }
+  .bar-amber { background: var(--accent-amber); }
+  .bar-purple { background: var(--accent-purple); }
+  .bar-pink { background: var(--accent-pink); }
+  .seats-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  /* ── FUNNEL ── */
+  .funnel-steps { display: flex; flex-direction: column; gap: 8px; }
+  .funnel-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .funnel-label { font-size: 13px; color: var(--text2); width: 80px; flex-shrink: 0; }
+  .funnel-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .funnel-bar-inner {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+  .funnel-pct {
+    font-size: 12px;
+    font-weight: 500;
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── ACTIVITY FEED ── */
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+  .activity-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .dot-green { background: var(--accent-green); }
+  .dot-blue { background: var(--accent-blue); }
+  .dot-amber { background: var(--accent-amber); }
+  .dot-purple { background: var(--accent-purple); }
+  .dot-pink { background: var(--accent-pink); }
+  .activity-content { flex: 1; min-width: 0; }
+  .activity-title { font-size: 13px; font-weight: 500; line-height: 1.4; }
+  .activity-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .activity-time { font-size: 11px; color: var(--text3); flex-shrink: 0; }
+
+  /* ── AI ENRICHMENT ── */
+  .enrich-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .enrich-field { display: flex; flex-direction: column; gap: 2px; }
+  .enrich-key { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.4px; }
+  .enrich-val { font-size: 13px; font-weight: 500; }
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    background: linear-gradient(135deg, #ede9fe, #fce7f3);
+    color: #6d28d9;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+
+  /* ── MILESTONES ── */
+  .milestone-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .milestone-card:hover { background: #e8e5e0; }
+  .milestone-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .milestone-info { flex: 1; }
+  .milestone-title { font-size: 13px; font-weight: 500; }
+  .milestone-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .milestone-when { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* ── QUICK DETAIL PANEL ── */
+  .detail-panel {
+    display: none;
+    position: fixed;
+    top: 56px; right: 0; bottom: 0;
+    width: 420px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    box-shadow: -8px 0 40px rgba(0,0,0,0.08);
+    z-index: 90;
+    overflow-y: auto;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { transform: translateX(40px); opacity: 0; }
+    to   { transform: translateX(0);   opacity: 1; }
+  }
+  .detail-panel.open { display: block; }
+  .detail-panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky; top: 0;
+    background: var(--surface);
+  }
+  .close-btn {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: var(--text2);
+    margin-left: auto;
+  }
+  .detail-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+  .detail-section { }
+  .detail-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text3);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .detail-kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .detail-kv:last-child { border-bottom: none; }
+  .detail-key { font-size: 13px; color: var(--text2); }
+  .detail-val { font-size: 13px; font-weight: 500; }
+  .progress-funnel { display: flex; flex-direction: column; gap: 6px; }
+  .pf-row { display: flex; align-items: center; gap: 10px; }
+  .pf-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .pf-name { font-size: 13px; flex: 1; }
+  .pf-bar-wrap { width: 80px; height: 6px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .pf-bar-inner { height: 100%; border-radius: 4px; }
+  .pf-pct { font-size: 12px; font-weight: 500; width: 36px; text-align: right; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-chip {
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text2);
+  }
+  .filter-chip:hover { border-color: var(--text2); color: var(--text); }
+  .filter-chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  /* ── TOOLTIP ── */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%; transform: translateX(-50%);
+    background: var(--text);
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ── CRM INTEGRATIONS ── */
+  .crm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .crm-row:last-child { border-bottom: none; }
+  .crm-left { display: flex; align-items: center; gap: 10px; }
+  .crm-logo-wrap {
+    width: 30px; height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    background: var(--surface);
+  }
+  .crm-name { font-size: 13px; font-weight: 500; }
+  .crm-type { font-size: 11px; color: var(--text2); }
+  .crm-seats { font-size: 13px; font-weight: 500; }
+  .crm-delta { font-size: 11px; }
+  .crm-delta.pos { color: var(--accent-green); }
+  .crm-delta.neg { color: var(--accent-red); }
+
+  /* ── EMPTY / NO SELECTION ── */
+  .selection-hint {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text2);
+    font-size: 14px;
+  }
+  .selection-hint .icon { font-size: 32px; margin-bottom: 12px; }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .detail-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span>J</span>
+    June
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" class="active">Customers</a></li>
+    <li><a href="#">Reports</a></li>
+    <li><a href="#">Milestones</a></li>
+    <li><a href="#">Enrichment</a></li>
+    <li><a href="#">Integrations</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="search-bar">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Search customers…
+    </div>
+    <button class="btn-primary">+ Add company</button>
+    <div class="avatar">VK</div>
+  </div>
+</nav>
+
+<!-- MAIN PAGE -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Customer Intelligence</h1>
+      <p class="page-subtitle">Track activation, milestones, and enriched profiles — all in one place</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost">Export CSV</button>
+      <button class="btn-ghost">This month ▾</button>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card blue" data-tip="Total companies tracked">
+      <div class="stat-label">Total Companies</div>
+      <div class="stat-value">284</div>
+      <div class="stat-delta up">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
+        +12 this month
+      </div>
+    </div>
+    <div class="stat-card green" data-tip="Companies fully activated">
+      <div class="stat-label">Activated</div>
+      <div class="stat-value">61%</div>
+      <div class="stat-delta up">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
+        +4% vs last month
+      </div>
+    </div>
+    <div class="stat-card amber" data-tip="Users active in last 7 days">
+      <div class="stat-label">Active Users</div>
+      <div class="stat-value">1,840</div>
+      <div class="stat-delta down">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        -3% vs last week
+      </div>
+    </div>
+    <div class="stat-card purple" data-tip="Average seats per company">
+      <div class="stat-label">Avg. Seats / Co.</div>
+      <div class="stat-value">6.5</div>
+      <div class="stat-delta up">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
+        +0.8 growth
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <span style="font-size:12px; color:var(--text2); margin-right:4px;">Filter:</span>
+    <div class="filter-chip active" onclick="filterCompanies('all', this)">All</div>
+    <div class="filter-chip" onclick="filterCompanies('high', this)">High activation (>70%)</div>
+    <div class="filter-chip" onclick="filterCompanies('medium', this)">Medium (40–70%)</div>
+    <div class="filter-chip" onclick="filterCompanies('low', this)">Needs attention (&lt;40%)</div>
+    <div class="filter-chip" onclick="filterCompanies('active', this)">Active last 7 days</div>
+  </div>
+
+  <div class="main-grid">
+    <div class="left-col">
+
+      <!-- CUSTOMER LIST -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Companies</span>
+          <span class="card-badge">284 total</span>
+        </div>
+        <div class="card-body">
+          <div class="company-list" id="company-list">
+
+            <div class="company-row" data-activation="40" data-active="true" onclick="openDetail('intercom')">
+              <div class="company-logo" style="background:#dbeafe; color:#1d4ed8;">IC</div>
+              <div class="company-info">
+                <div class="company-name">Intercom</div>
+                <div class="company-meta">50 seats · Joined Feb 2023</div>
+              </div>
+              <span class="seats-badge">22 active</span>
+              <div class="company-activation">
+                <div class="activation-pct" style="color:var(--accent-blue)">40%</div>
+                <div class="activation-bar"><div class="activation-bar-fill bar-blue" style="width:40%"></div></div>
+              </div>
+            </div>
+
+            <div class="company-row" data-activation="82" data-active="true" onclick="openDetail('stripe')">
+              <div class="company-logo" style="background:#ede9fe; color:#6d28d9;">ST</div>
+              <div class="company-info">
+                <div class="company-name">Stripe</div>
+                <div class="company-meta">120 seats · Joined Jan 2022</div>
+              </div>
+              <span class="seats-badge">98 active</span>
+              <div class="company-activation">
+                <div class="activation-pct" style="color:var(--accent-purple)">82%</div>
+                <div class="activation-bar"><div class="activation-bar-fill bar-purple" style="width:82%"></div></div>
+              </div>
+            </div>
+
+            <div class="company-row" data-activation="91" data-active="true" onclick="openDetail('notion')">
+              <div class="company-logo" style="background:#dcfce7; color:#166534;">NO</div>
+              <div class="company-info">
+                <div class="company-name">Notion</div>
+                <div class="company-meta">80 seats · Joined Mar 2023</div>
+              </div>
+              <span class="seats-badge">73 active</span>
+              <div class="company-activation">
+                <div class="activation-pct" style="color:var(--accent-green)">91%</div>
+                <div class="activation-bar"><div class="activation-bar-fill bar-green" style="width:91%"></div></div>
+              </div>
+            </div>
+
+            <div class="company-row" data-activation="28" data-active="false" onclick="openDetail('figma')">
+              <div class="company-logo" style="background:#fff3e0; color:#c2410c;">FG</div>
+              <div class="company-info">
+                <div class="company-name">Figma</div>
+                <div class="company-meta">35 seats · Joined Jun 2023</div>
+              </div>
+              <span class="seats-badge">10 active</span>
+              <div class="company-activation">
+                <div class="activation-pct" style="color:var(--accent-amber)">28%</div>
+                <div class="activation-bar"><div class="activation-bar-fill bar-amber" style="width:28%"></div></div>
+              </div>
+            </div>
+
+            <div class="company-row" data-activation="55" data-active="true" onclick="openDetail('linear')">
+              <div class="company-logo" style="background:#fce7f3; color:#9d174d;">LN</div>
+              <div class="company-info">
+                <div class="company-name">Linear</div>
+                <div class="company-meta">24 seats · Joined Sep 2023</div>
+              </div>
+              <span class="seats-badge">13 active</span>
+              <div class="company-activation">
+                <div class="activation-pct" style="color:var(--accent-pink)">55%</div>
+                <div class="activation-bar"><div class="activation-bar-fill bar-pink" style="width:55%"></div></div>
+              </div>
+            </div>
+
+            <div class="company-row" data-activation="73" data-active="true" onclick="openDetail('vercel')">
+              <div class="company-logo" style="background:#f1f5f9; color:#1e293b;">VC</div>
+              <div class="company-info">
+                <div class="company-name">Vercel</div>
+                <div class="company-meta">60 seats · Joined Nov 2022</div>
+              </div>
+              <span class="seats-badge">44 active</span>
+              <div class="company-activation">
+                <div class="activation-pct" style="color:var(--text)">73%</div>
+                <div class="activation-bar"><div class="activation-bar-fill" style="width:73%; background:var(--text)"></div></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVATION FUNNEL -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Activation funnel</span>
+          <span class="card-badge green">This month</span>
+        </div>
+        <div class="card-body">
+          <div class="funnel-steps">
+            <div class="funnel-step">
+              <span class="funnel-label">Signed up</span>
+              <div class="funnel-bar-wrap"><div class="funnel-bar-inner bar-blue" style="width:100%"></div></div>
+              <span class="funnel-pct">100%</span>
+            </div>
+            <div class="funnel-step">
+              <span class="funnel-label">Setup</span>
+              <div class="funnel-bar-wrap"><div class="funnel-bar-inner bar-purple" style="width:80%"></div></div>
+              <span class="funnel-pct">80%</span>
+            </div>
+            <div class="funnel-step">
+              <span class="funnel-label">Aha moment</span>
+              <div class="funnel-bar-wrap"><div class="funnel-bar-inner bar-green" style="width:62%"></div></div>
+              <span class="funnel-pct">62%</span>
+            </div>
+            <div class="funnel-step">
+              <span class="funnel-label">Activated</span>
+              <div class="funnel-bar-wrap"><div class="funnel-bar-inner bar-amber" style="width:41%"></div></div>
+              <span class="funnel-pct">41%</span>
+            </div>
+            <div class="funnel-step">
+              <span class="funnel-label">Retained</span>
+              <div class="funnel-bar-wrap"><div class="funnel-bar-inner bar-pink" style="width:28%"></div></div>
+              <span class="funnel-pct">28%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /left -->
+
+    <div class="right-col">
+
+      <!-- ACTIVITY FEED -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Live activity</span>
+          <span style="width:7px;height:7px;background:var(--accent-green);border-radius:50%;display:inline-block;animation:pulse 1.8s infinite;"></span>
+        </div>
+        <div class="card-body" style="padding-top:8px; padding-bottom:8px;">
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-dot dot-green"></div>
+              <div class="activity-content">
+                <div class="activity-title">Eoghan McCabe activated Intercom workspace</div>
+                <div class="activity-sub">Intercom · CTO & Co-Founder</div>
+              </div>
+              <span class="activity-time">2m ago</span>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dot-blue"></div>
+              <div class="activity-content">
+                <div class="activity-title">Stripe completed Aha moment milestone</div>
+                <div class="activity-sub">98 seats active</div>
+              </div>
+              <span class="activity-time">18m ago</span>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dot-purple"></div>
+              <div class="activity-content">
+                <div class="activity-title">New signup — Linear (Karri Saarinen)</div>
+                <div class="activity-sub">Qualified lead · $18M funding</div>
+              </div>
+              <span class="activity-time">1h ago</span>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dot-amber"></div>
+              <div class="activity-content">
+                <div class="activity-title">Figma seat expansion request (+8 seats)</div>
+                <div class="activity-sub">Auto-enriched via GPT</div>
+              </div>
+              <span class="activity-time">3h ago</span>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dot-pink"></div>
+              <div class="activity-content">
+                <div class="activity-title">Notion hit 90% activation threshold</div>
+                <div class="activity-sub">Celebration digest sent to Slack</div>
+              </div>
+              <span class="activity-time">5h ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI ENRICHMENT -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">AI enrichment</span>
+          <span class="card-badge purple">GPT-powered</span>
+        </div>
+        <div class="card-body">
+          <div class="ai-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+            Enriched with AI · Intercom
+          </div>
+          <div class="enrich-grid">
+            <div class="enrich-field">
+              <div class="enrich-key">Website</div>
+              <div class="enrich-val" style="color:var(--accent-blue)">intercom.io</div>
+            </div>
+            <div class="enrich-field">
+              <div class="enrich-key">Location</div>
+              <div class="enrich-val">Dublin, Ireland</div>
+            </div>
+            <div class="enrich-field">
+              <div class="enrich-key">Employees</div>
+              <div class="enrich-val">800</div>
+            </div>
+            <div class="enrich-field">
+              <div class="enrich-key">Twitter</div>
+              <div class="enrich-val" style="color:var(--accent-blue)">@intercom</div>
+            </div>
+            <div class="enrich-field">
+              <div class="enrich-key">Funding</div>
+              <div class="enrich-val">$241M</div>
+            </div>
+            <div class="enrich-field">
+              <div class="enrich-key">Qualified</div>
+              <div class="enrich-val" style="color:var(--accent-green)">true ✓</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRM INTEGRATIONS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">CRM sync</span>
+          <span class="card-badge green">Live</span>
+        </div>
+        <div class="card-body" style="padding-top:8px;padding-bottom:8px;">
+          <div class="crm-row">
+            <div class="crm-left">
+              <div class="crm-logo-wrap">🔷</div>
+              <div>
+                <div class="crm-name">Salesforce</div>
+                <div class="crm-type">Enterprise CRM</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="crm-seats">Connected</div>
+              <div class="crm-delta pos">Last sync 4m ago</div>
+            </div>
+          </div>
+          <div class="crm-row">
+            <div class="crm-left">
+              <div class="crm-logo-wrap">🟠</div>
+              <div>
+                <div class="crm-name">HubSpot</div>
+                <div class="crm-type">Marketing CRM</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="crm-seats">Intercom · 22 seats</div>
+              <div class="crm-delta pos">+3 vs last week</div>
+            </div>
+          </div>
+          <div class="crm-row">
+            <div class="crm-left">
+              <div class="crm-logo-wrap">🔴</div>
+              <div>
+                <div class="crm-name">Amie</div>
+                <div class="crm-type">Calendar CRM</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="crm-seats">20 seats</div>
+              <div class="crm-delta neg">−2 this week</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MILESTONES -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent milestones</span>
+          <span class="card-badge amber">3 new</span>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="milestone-card">
+            <div class="milestone-icon" style="background:#dcfce7;">🎉</div>
+            <div class="milestone-info">
+              <div class="milestone-title">Notion hit 90% activation</div>
+              <div class="milestone-desc">Digest sent to Slack #customer-wins</div>
+              <div class="milestone-when">Today · 5h ago</div>
+            </div>
+          </div>
+          <div class="milestone-card">
+            <div class="milestone-icon" style="background:#ede9fe;">⚡</div>
+            <div class="milestone-info">
+              <div class="milestone-title">Stripe qualified as enterprise</div>
+              <div class="milestone-desc">Revenue threshold exceeded · $241M ARR</div>
+              <div class="milestone-when">Yesterday · 2:40 PM</div>
+            </div>
+          </div>
+          <div class="milestone-card">
+            <div class="milestone-icon" style="background:#dbeafe;">🚀</div>
+            <div class="milestone-info">
+              <div class="milestone-title">Linear signed up</div>
+              <div class="milestone-desc">New qualified lead from Product Hunt</div>
+              <div class="milestone-when">2 days ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /right -->
+  </div><!-- /main-grid -->
+</div><!-- /page -->
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-panel-header">
+    <div class="company-logo" id="dp-logo" style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;font-family:'Syne',sans-serif;flex-shrink:0;"></div>
+    <div>
+      <div id="dp-name" style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;"></div>
+      <div id="dp-meta" style="font-size:12px;color:var(--text2);margin-top:2px;"></div>
+    </div>
+    <button class="close-btn" onclick="closeDetail()">×</button>
+  </div>
+  <div class="detail-body" id="dp-body"></div>
+</div>
+
+<style>
+@keyframes pulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.5;transform:scale(1.3)}
+}
+</style>
+
+<script>
+const companies = {
+  intercom:{
+    name:'Intercom', logo:'IC', bg:'#dbeafe', color:'#1d4ed8',
+    meta:'50 seats · Joined Feb 2023 · Dublin, Ireland',
+    activation:40,
+    kv:[
+      {k:'Total seats',v:'50'},{k:'Active seats',v:'22'},
+      {k:'Active last 7d',v:'True'},{k:'Aha moment',v:'Completed'},
+      {k:'Funding',v:'$241M'},{k:'Employees',v:'800'},
+      {k:'Website',v:'intercom.io'},{k:'Twitter',v:'@intercom'},
+      {k:'CRM Status',v:'Synced'}
+    ],
+    funnel:[
+      {name:'Signed up',pct:100,color:'var(--accent-blue)'},
+      {name:'Setup',pct:80,color:'var(--accent-purple)'},
+      {name:'Aha moment',pct:60,color:'var(--accent-green)'},
+      {name:'Activated',pct:40,color:'var(--accent-amber)'},
+      {name:'Active',pct:80,color:'var(--accent-pink)'},
+    ]
+  },
+  stripe:{
+    name:'Stripe', logo:'ST', bg:'#ede9fe', color:'#6d28d9',
+    meta:'120 seats · Joined Jan 2022 · San Francisco, CA',
+    activation:82,
+    kv:[
+      {k:'Total seats',v:'120'},{k:'Active seats',v:'98'},
+      {k:'Active last 7d',v:'True'},{k:'Aha moment',v:'Completed'},
+      {k:'Funding',v:'$8.7B'},{k:'Employees',v:'8,000'},
+      {k:'Website',v:'stripe.com'},{k:'Twitter',v:'@stripe'},
+      {k:'CRM Status',v:'Enterprise'}
+    ],
+    funnel:[
+      {name:'Signed up',pct:100,color:'var(--accent-blue)'},
+      {name:'Setup',pct:95,color:'var(--accent-purple)'},
+      {name:'Aha moment',pct:90,color:'var(--accent-green)'},
+      {name:'Activated',pct:82,color:'var(--accent-amber)'},
+      {name:'Active',pct:78,color:'var(--accent-pink)'},
+    ]
+  },
+  notion:{
+    name:'Notion', logo:'NO', bg:'#dcfce7', color:'#166534',
+    meta:'80 seats · Joined Mar 2023 · San Francisco, CA',
+    activation:91,
+    kv:[
+      {k:'Total seats',v:'80'},{k:'Active seats',v:'73'},
+      {k:'Active last 7d',v:'True'},{k:'Aha moment',v:'Completed'},
+      {k:'Funding',v:'$343M'},{k:'Employees',v:'600'},
+      {k:'Website',v:'notion.so'},{k:'Twitter',v:'@NotionHQ'},
+      {k:'CRM Status',v:'Champion'}
+    ],
+    funnel:[
+      {name:'Signed up',pct:100,color:'var(--accent-blue)'},
+      {name:'Setup',pct:98,color:'var(--accent-purple)'},
+      {name:'Aha moment',pct:95,color:'var(--accent-green)'},
+      {name:'Activated',pct:91,color:'var(--accent-amber)'},
+      {name:'Active',pct:88,color:'var(--accent-pink)'},
+    ]
+  },
+  figma:{
+    name:'Figma', logo:'FG', bg:'#fff3e0', color:'#c2410c',
+    meta:'35 seats · Joined Jun 2023 · San Francisco, CA',
+    activation:28,
+    kv:[
+      {k:'Total seats',v:'35'},{k:'Active seats',v:'10'},
+      {k:'Active last 7d',v:'False'},{k:'Aha moment',v:'Pending'},
+      {k:'Funding',v:'$333M'},{k:'Employees',v:'1,000'},
+      {k:'Website',v:'figma.com'},{k:'Twitter',v:'@figma'},
+      {k:'CRM Status',v:'At-risk ⚠️'}
+    ],
+    funnel:[
+      {name:'Signed up',pct:100,color:'var(--accent-blue)'},
+      {name:'Setup',pct:60,color:'var(--accent-purple)'},
+      {name:'Aha moment',pct:35,color:'var(--accent-green)'},
+      {name:'Activated',pct:28,color:'var(--accent-amber)'},
+      {name:'Active',pct:12,color:'var(--accent-pink)'},
+    ]
+  },
+  linear:{
+    name:'Linear', logo:'LN', bg:'#fce7f3', color:'#9d174d',
+    meta:'24 seats · Joined Sep 2023 · San Francisco, CA',
+    activation:55,
+    kv:[
+      {k:'Total seats',v:'24'},{k:'Active seats',v:'13'},
+      {k:'Active last 7d',v:'True'},{k:'Aha moment',v:'In progress'},
+      {k:'Funding',v:'$52M'},{k:'Employees',v:'80'},
+      {k:'Website',v:'linear.app'},{k:'Twitter',v:'@linear'},
+      {k:'CRM Status',v:'Growing'}
+    ],
+    funnel:[
+      {name:'Signed up',pct:100,color:'var(--accent-blue)'},
+      {name:'Setup',pct:80,color:'var(--accent-purple)'},
+      {name:'Aha moment',pct:65,color:'var(--accent-green)'},
+      {name:'Activated',pct:55,color:'var(--accent-amber)'},
+      {name:'Active',pct:40,color:'var(--accent-pink)'},
+    ]
+  },
+  vercel:{
+    name:'Vercel', logo:'VC', bg:'#f1f5f9', color:'#1e293b',
+    meta:'60 seats · Joined Nov 2022 · San Francisco, CA',
+    activation:73,
+    kv:[
+      {k:'Total seats',v:'60'},{k:'Active seats',v:'44'},
+      {k:'Active last 7d',v:'True'},{k:'Aha moment',v:'Completed'},
+      {k:'Funding',v:'$313M'},{k:'Employees',v:'400'},
+      {k:'Website',v:'vercel.com'},{k:'Twitter',v:'@vercel'},
+      {k:'CRM Status',v:'Healthy'}
+    ],
+    funnel:[
+      {name:'Signed up',pct:100,color:'var(--accent-blue)'},
+      {name:'Setup',pct:90,color:'var(--accent-purple)'},
+      {name:'Aha moment',pct:80,color:'var(--accent-green)'},
+      {name:'Activated',pct:73,color:'var(--accent-amber)'},
+      {name:'Active',pct:65,color:'var(--accent-pink)'},
+    ]
+  }
+};
+
+function openDetail(id){
+  const c = companies[id];
+  if(!c) return;
+  document.getElementById('dp-logo').style.background = c.bg;
+  document.getElementById('dp-logo').style.color = c.color;
+  document.getElementById('dp-logo').textContent = c.logo;
+  document.getElementById('dp-name').textContent = c.name;
+  document.getElementById('dp-meta').textContent = c.meta;
+
+  let html = '';
+  html += `<div class="detail-section"><div class="detail-section-title">Company details</div>`;
+  c.kv.forEach(r => {
+    html += `<div class="detail-kv"><span class="detail-key">${r.k}</span><span class="detail-val">${r.v}</span></div>`;
+  });
+  html += '</div>';
+
+  html += `<div class="detail-section"><div class="detail-section-title">Activation funnel</div><div class="progress-funnel">`;
+  c.funnel.forEach(f => {
+    html += `<div class="pf-row">
+      <div class="pf-dot" style="background:${f.color}"></div>
+      <span class="pf-name">${f.name}</span>
+      <div class="pf-bar-wrap"><div class="pf-bar-inner" style="width:${f.pct}%;background:${f.color};transition:width 0.7s ease"></div></div>
+      <span class="pf-pct">${f.pct}%</span>
+    </div>`;
+  });
+  html += '</div></div>';
+
+  document.getElementById('dp-body').innerHTML = html;
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closeDetail(){
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+function filterCompanies(type, el){
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const rows = document.querySelectorAll('.company-row');
+  rows.forEach(row => {
+    const act = parseInt(row.dataset.activation);
+    const isActive = row.dataset.active === 'true';
+    let show = true;
+    if(type === 'high') show = act > 70;
+    else if(type === 'medium') show = act >= 40 && act <= 70;
+    else if(type === 'low') show = act < 40;
+    else if(type === 'active') show = isActive;
+    row.style.display = show ? '' : 'none';
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeDetail();
+});
+</script>
+</body>
+</html>
